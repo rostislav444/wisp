@@ -1,0 +1,28 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / JS
+node_modules/
+dist/
+
+# Environment & local DBs
+.env
+.env.local
+.env.*.local
+*.db
+*.sqlite3
+*.log

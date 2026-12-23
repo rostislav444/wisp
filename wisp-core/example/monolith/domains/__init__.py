@@ -1,0 +1,1 @@
+"""Reference monolith domains package."""

@@ -1,0 +1,68 @@
+{
+  "name": "@supergraph/use-supergraph",
+  "version": "0.2.0",
+  "description": "Supergraph client with TypeScript types and CLI code generator",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "use-supergraph": "./dist/cli/generator.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.mjs",
+      "require": "./dist/react.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/react.ts src/cli/generator.ts --format cjs,esm --dts --no-splitting",
+    "build:cli": "tsup src/cli/generator.ts --format cjs --dts",
+    "dev": "tsup src/index.ts src/react.ts --format cjs,esm --dts --no-splitting --watch",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "prepare": "node -e \"try{require('child_process').execSync('tsup src/index.ts src/react.ts src/cli/generator.ts --format cjs,esm --dts --no-splitting',{stdio:'inherit'})}catch(e){console.warn('[use-supergraph] prepare: skipped dist build ('+e.message.split(String.fromCharCode(10))[0]+') - run npm run build manually if dist is missing')}\"",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rostislav444/use-supergraph.git"
+  },
+  "author": "Rostislav Nikolaiev",
+  "homepage": "https://github.com/rostislav444/use-supergraph#readme",
+  "bugs": {
+    "url": "https://github.com/rostislav444/use-supergraph/issues"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0 || ^19.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0"
+  },
+  "keywords": [
+    "supergraph",
+    "typescript",
+    "query",
+    "codegen",
+    "api-client"
+  ],
+  "license": "MIT"
+}
