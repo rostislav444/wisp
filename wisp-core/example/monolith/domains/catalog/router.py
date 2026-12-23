@@ -6,7 +6,7 @@ import sqlalchemy as sa
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from supergraph import get_session
+from wisp import get_session
 
 from .models import Brand, Product
 

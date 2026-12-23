@@ -33,8 +33,8 @@ import inspect
 
 import pytest
 
-from supergraph.api.router import get_entity_schema
-from supergraph.core.fk_resolution import resolve_fk_targets
+from wisp.api.router import get_entity_schema
+from wisp.core.fk_resolution import resolve_fk_targets
 
 
 def _field(type_="int", **kw):
@@ -238,7 +238,7 @@ class TestEntitySchemaNeverGuesses:
         `table_name_to_entity_name()` it echoed in `viewsets/base.py`) must
         not come back, under this name or otherwise wired in."""
         # Pulled straight from `sys.modules` (rather than
-        # `from supergraph.api import router` / `import supergraph.api.
+        # `from wisp.api import router` / `import wisp.api.
         # router as router_module`) because `supergraph/api/__init__.py`
         # re-exports the `router` APIRouter *instance* under the attribute
         # name `router` on the `supergraph.api` package — any attribute-
@@ -247,10 +247,10 @@ class TestEntitySchemaNeverGuesses:
         # by that intra-package reassignment.
         import sys
 
-        import supergraph.api.router  # noqa: F401 — ensures it's populated in sys.modules
-        from supergraph.viewsets import base
+        import wisp.api.router  # noqa: F401 — ensures it's populated in sys.modules
+        from wisp.viewsets import base
 
-        router_module = sys.modules["supergraph.api.router"]
+        router_module = sys.modules["wisp.api.router"]
 
         # `hasattr` is the real guard (no live callable/name survives).
         # Deliberately NOT asserting the bare string is absent from the

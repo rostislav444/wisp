@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from supergraph import (
+from wisp import (
     AccessConfig,
     Base,
     DomainModule,
@@ -21,7 +21,7 @@ from supergraph import (
     create_monolith_app,
     domain_from_package,
 )
-from supergraph.service import monolith, monolith_backend
+from wisp.service import monolith, monolith_backend
 
 
 class MonoBrand(Base):
@@ -364,7 +364,7 @@ def test_domain_from_package_loads_convention_submodules(tmp_path: Path):
     (pkg_dir / "__init__.py").write_text("", encoding="utf-8")
     (pkg_dir / "models.py").write_text(
         "import sqlalchemy as sa\n"
-        "from supergraph import Base\n"
+        "from wisp import Base\n"
         "class PkgTag(Base):\n"
         "    __tablename__ = 'pkg_test_tags'\n"
         "    id = sa.Column(sa.Integer, primary_key=True)\n"
@@ -372,7 +372,7 @@ def test_domain_from_package_loads_convention_submodules(tmp_path: Path):
         encoding="utf-8",
     )
     (pkg_dir / "viewsets.py").write_text(
-        "from supergraph import ModelViewSet\n"
+        "from wisp import ModelViewSet\n"
         "from .models import PkgTag\n"
         "class PkgTagViewSet(ModelViewSet):\n"
         "    model = PkgTag\n",

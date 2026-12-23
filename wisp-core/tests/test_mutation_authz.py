@@ -9,12 +9,12 @@ from dataclasses import dataclass, field
 
 import pytest
 
-from supergraph.iam.service import (
+from wisp.iam.service import (
     IAMService,
     evaluate_mutation_shield,
     evaluate_workflow_shield,
 )
-from supergraph.runtime.context import Principal
+from wisp.runtime.context import Principal
 
 
 @dataclass
@@ -238,7 +238,7 @@ def test_system_can_write_control_plane(monkeypatch):
 
 
 # ───────────────────── P2 permission interpreter (domain×action) ─────────────────────
-from supergraph.iam.service import evaluate_permission, module_of
+from wisp.iam.service import evaluate_permission, module_of
 
 # graph entities carry a "service" so module_of works
 PGRAPH = {"entities": {

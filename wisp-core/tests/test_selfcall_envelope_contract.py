@@ -32,9 +32,9 @@ from __future__ import annotations
 
 import pytest
 
-from supergraph.core.query_types import InternalQueryResponse, PaginationInfo
-from supergraph.runtime.assembler import ResponseAssembler
-from supergraph.runtime.planner import PlanStep
+from wisp.core.query_types import InternalQueryResponse, PaginationInfo
+from wisp.runtime.assembler import ResponseAssembler
+from wisp.runtime.planner import PlanStep
 
 
 # ───────────────────────── Оракул: справжній гейтвейний конверт ─────────────────────────
@@ -62,8 +62,8 @@ def _gateway_envelope(items: list[dict], *, total: int, limit, offset: int) -> d
 
 def _selfcall_envelope(monkeypatch, gw_request: dict, items: list[dict], total: int) -> dict:
     """Конверт self-call на ТИХ САМИХ рядках (sync-backend замокано)."""
-    from supergraph.service import monolith_backend
-    from supergraph.service.monolith_selfcall import _handle_self_query
+    from wisp.service import monolith_backend
+    from wisp.service.monolith_selfcall import _handle_self_query
 
     monkeypatch.setattr(
         monolith_backend, "query_sync",

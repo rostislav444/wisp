@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import Request
 
-from supergraph import Principal, create_monolith_app, domain_from_package
+from wisp import Principal, create_monolith_app, domain_from_package
 
 
 def resolve_principal(request: Request) -> Principal:

@@ -9,17 +9,17 @@ from pathlib import Path
 import pytest
 import sqlalchemy as sa
 
-import supergraph
-from supergraph.cli.main import app as cli_app
-from supergraph.migrations import (
+import wisp
+from wisp.cli.main import app as cli_app
+from wisp.migrations import (
     NAMING_CONVENTION,
     MigrationConfig,
     MigrationEngine,
     MigrationError,
     to_sync_database_url,
 )
-from supergraph.service import database as svc_database
-from supergraph.service import db as svc_db
+from wisp.service import database as svc_database
+from wisp.service import db as svc_db
 
 
 def _metadata() -> sa.MetaData:
@@ -112,9 +112,9 @@ def _schema_v3() -> sa.MetaData:
 
 
 def test_unified_base_singleton_and_naming_convention():
-    assert supergraph.Base is svc_db.Base
-    assert supergraph.Base is svc_database.Base
-    assert supergraph.Base.metadata.naming_convention == NAMING_CONVENTION
+    assert wisp.Base is svc_db.Base
+    assert wisp.Base is svc_database.Base
+    assert wisp.Base.metadata.naming_convention == NAMING_CONVENTION
     assert to_sync_database_url("sqlite+aiosqlite:///./shop.db") == "sqlite:///./shop.db"
     assert to_sync_database_url("postgres://u:p@h:5432/d") == "postgresql://u:p@h:5432/d"
 
@@ -272,7 +272,7 @@ def test_full_real_db_migration_evolution_and_downgrade(tmp_path: Path):
 
 def test_monolith_autodiscovery_and_cli_commands(tmp_path: Path, monkeypatch):
     """Real monolith folder with 2 domains auto-discovered & driven via CLI commands."""
-    # Create an isolated Base in a fake project package? No — use real supergraph.Base
+    # Create an isolated Base in a fake project package? No — use real wisp.Base
     # with uniquely prefixed table names, and clean up Base.metadata after the test.
     (tmp_path / "domains" / "mig_catalog").mkdir(parents=True)
     (tmp_path / "domains" / "mig_orders").mkdir(parents=True)
@@ -282,7 +282,7 @@ def test_monolith_autodiscovery_and_cli_commands(tmp_path: Path, monkeypatch):
 
     (tmp_path / "domains" / "mig_catalog" / "models.py").write_text(
         "import sqlalchemy as sa\n"
-        "from supergraph import Base\n\n"
+        "from wisp import Base\n\n"
         "class MigTestCategory(Base):\n"
         "    __tablename__ = 'mig_test_categories'\n"
         "    id = sa.Column(sa.Integer, primary_key=True)\n"
@@ -291,7 +291,7 @@ def test_monolith_autodiscovery_and_cli_commands(tmp_path: Path, monkeypatch):
     )
     (tmp_path / "domains" / "mig_orders" / "models.py").write_text(
         "import sqlalchemy as sa\n"
-        "from supergraph import Base\n\n"
+        "from wisp import Base\n\n"
         "class MigTestOrder(Base):\n"
         "    __tablename__ = 'mig_test_orders'\n"
         "    id = sa.Column(sa.Integer, primary_key=True)\n"
@@ -302,7 +302,7 @@ def test_monolith_autodiscovery_and_cli_commands(tmp_path: Path, monkeypatch):
 
     monkeypatch.chdir(tmp_path)
     db_url = f"sqlite+aiosqlite:///{tmp_path / 'cli_monolith.db'}"
-    before_tables = set(supergraph.Base.metadata.tables.keys())
+    before_tables = set(wisp.Base.metadata.tables.keys())
 
     try:
         # Before makemigrations: check-migrations MUST exit 1 (drift)
@@ -330,9 +330,9 @@ def test_monolith_autodiscovery_and_cli_commands(tmp_path: Path, monkeypatch):
         assert cli_app(["check-migrations", "--database-url", db_url]) == 1
     finally:
         # Clean up test tables from process-global Base.metadata & sys.modules
-        for tname in list(supergraph.Base.metadata.tables.keys()):
+        for tname in list(wisp.Base.metadata.tables.keys()):
             if tname not in before_tables:
-                supergraph.Base.metadata.remove(supergraph.Base.metadata.tables[tname])
+                wisp.Base.metadata.remove(wisp.Base.metadata.tables[tname])
         for mod in list(sys.modules.keys()):
             if mod == "domains" or mod.startswith("domains.mig_"):
                 sys.modules.pop(mod, None)
@@ -407,7 +407,7 @@ def test_distributed_single_service_migrations(tmp_path: Path, monkeypatch):
 
     (tmp_path / "services" / "dist_alpha" / "models.py").write_text(
         "import sqlalchemy as sa\n"
-        "from supergraph import Base\n\n"
+        "from wisp import Base\n\n"
         "class DistAlphaItem(Base):\n"
         "    __tablename__ = 'dist_alpha_items'\n"
         "    id = sa.Column(sa.Integer, primary_key=True)\n"
@@ -416,7 +416,7 @@ def test_distributed_single_service_migrations(tmp_path: Path, monkeypatch):
     )
     (tmp_path / "services" / "dist_beta" / "models.py").write_text(
         "import sqlalchemy as sa\n"
-        "from supergraph import Base\n\n"
+        "from wisp import Base\n\n"
         "class DistBetaItem(Base):\n"
         "    __tablename__ = 'dist_beta_items'\n"
         "    id = sa.Column(sa.Integer, primary_key=True)\n"
@@ -426,7 +426,7 @@ def test_distributed_single_service_migrations(tmp_path: Path, monkeypatch):
 
     monkeypatch.chdir(tmp_path)
     db_url = f"sqlite+aiosqlite:///{tmp_path / 'alpha.db'}"
-    before_tables = set(supergraph.Base.metadata.tables.keys())
+    before_tables = set(wisp.Base.metadata.tables.keys())
 
     try:
         assert cli_app(["makemigrations", "--service", "dist_alpha", "--database-url", db_url]) == 0
@@ -440,9 +440,9 @@ def test_distributed_single_service_migrations(tmp_path: Path, monkeypatch):
         assert cli_app(["migrate", "--service", "dist_alpha", "--database-url", db_url]) == 0
         assert cli_app(["check-migrations", "--service", "dist_alpha", "--database-url", db_url]) == 0
     finally:
-        for tname in list(supergraph.Base.metadata.tables.keys()):
+        for tname in list(wisp.Base.metadata.tables.keys()):
             if tname not in before_tables:
-                supergraph.Base.metadata.remove(supergraph.Base.metadata.tables[tname])
+                wisp.Base.metadata.remove(wisp.Base.metadata.tables[tname])
         for mod in list(sys.modules.keys()):
             if mod == "services" or mod.startswith("services.dist_"):
                 sys.modules.pop(mod, None)

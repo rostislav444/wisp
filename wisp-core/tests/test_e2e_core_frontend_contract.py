@@ -70,24 +70,24 @@ def test_e2e_live_monolith_and_wisp_frontend_contract(tmp_path: Path):
     env = {
         **os.environ,
         "DATABASE_URL": db_url,
-        "SUPERGRAPH_MODE": "monolith",
+        "WISP_MODE": "monolith",
         "RBAC_ENFORCE": "enforce",
         "RBAC_MUTATION_SHIELD": "on",
     }
 
     # 1. Real Alembic migrations via CLI: makemigrations -> migrate -> check-migrations
     _run_checked(
-        [sys.executable, "-m", "supergraph.cli.main", "makemigrations", "-m", "initial_e2e"],
+        [sys.executable, "-m", "wisp.cli.main", "makemigrations", "-m", "initial_e2e"],
         cwd=project_dir,
         env=env,
     )
     _run_checked(
-        [sys.executable, "-m", "supergraph.cli.main", "migrate"],
+        [sys.executable, "-m", "wisp.cli.main", "migrate"],
         cwd=project_dir,
         env=env,
     )
     _run_checked(
-        [sys.executable, "-m", "supergraph.cli.main", "check-migrations"],
+        [sys.executable, "-m", "wisp.cli.main", "check-migrations"],
         cwd=project_dir,
         env=env,
     )
@@ -128,7 +128,7 @@ def test_e2e_live_monolith_and_wisp_frontend_contract(tmp_path: Path):
             [
                 sys.executable,
                 "-m",
-                "supergraph.cli.main",
+                "wisp.cli.main",
                 "codegen",
                 "--url",
                 f"{base_url}/__graph",
@@ -185,8 +185,8 @@ def test_e2e_live_monolith_and_wisp_frontend_contract(tmp_path: Path):
             '    "skipLibCheck": true,\n'
             '    "baseUrl": ".",\n'
             '    "paths": {\n'
-            f'      "@supergraph/use-supergraph": ["{WISP_FRONTEND_ROOT / "dist" / "index.d.ts"}"],\n'
-            f'      "@supergraph/use-supergraph/react": ["{WISP_FRONTEND_ROOT / "dist" / "react.d.ts"}"]\n'
+            f'      "@wisp/client": ["{WISP_FRONTEND_ROOT / "dist" / "index.d.ts"}"],\n'
+            f'      "@wisp/client/react": ["{WISP_FRONTEND_ROOT / "dist" / "react.d.ts"}"]\n'
             '    }\n'
             '  },\n'
             '  "include": ["./*.ts"]\n'

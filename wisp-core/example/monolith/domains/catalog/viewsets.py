@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from supergraph import ModelViewSet
+from wisp import ModelViewSet
 
 from .models import Brand, Product
 

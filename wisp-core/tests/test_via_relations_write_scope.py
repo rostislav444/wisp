@@ -18,8 +18,8 @@ from dataclasses import dataclass, field
 
 import pytest
 
-from supergraph.iam.service import IAMService
-from supergraph.runtime.context import Principal
+from wisp.iam.service import IAMService
+from wisp.runtime.context import Principal
 
 
 @dataclass

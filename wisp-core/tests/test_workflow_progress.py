@@ -31,13 +31,13 @@ import pytest
 from sqlalchemy import Column, Integer
 from sqlalchemy.orm import DeclarativeBase
 
-from supergraph.workflows.async_runner import (
+from wisp.workflows.async_runner import (
     AsyncWorkflowRunner,
     JOB_STATUS_COMPLETED,
     JOB_STATUS_FAILED,
     current_job_id,
 )
-from supergraph.workflows.base import Workflow
+from wisp.workflows.base import Workflow
 
 
 # Only the async test functions need this marker; `test_job_progress_

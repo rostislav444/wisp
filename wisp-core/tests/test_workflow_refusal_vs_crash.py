@@ -22,7 +22,7 @@ import logging
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from supergraph.workflows.base import Workflow
+from wisp.workflows.base import Workflow
 
 
 class _Session:

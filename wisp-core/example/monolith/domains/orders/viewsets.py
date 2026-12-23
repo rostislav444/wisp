@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from supergraph import AccessConfig, ModelViewSet
+from wisp import AccessConfig, ModelViewSet
 
 from .models import Order
 

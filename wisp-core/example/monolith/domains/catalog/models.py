@@ -1,10 +1,10 @@
-"""Catalog SQLAlchemy models (Brand, Product) on shared supergraph.Base."""
+"""Catalog SQLAlchemy models (Brand, Product) on shared wisp.Base."""
 
 from __future__ import annotations
 
 import sqlalchemy as sa
 
-from supergraph import Base
+from wisp import Base
 
 
 class Brand(Base):

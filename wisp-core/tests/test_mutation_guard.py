@@ -2,7 +2,7 @@
 
 Context: the supergraph mutation dispatcher (`InternalRouter` in
 `service/internal_api.py` — called directly, same process, no HTTP, by
-`service/monolith_backend.py::mutate()` when `SUPERGRAPH_MODE=monolith`)
+`service/monolith_backend.py::mutate()` when `WISP_MODE=monolith`)
 compiles create/update/rewrite/delete into SQLAlchemy Core bulk statements.
 No ORM instance is ever loaded on that path, so a model's `before_update`/
 `before_delete` mapper events (e.g. `wherehouse/models/immutability.py`)
@@ -38,10 +38,10 @@ from fastapi import HTTPException
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from supergraph.core.query_types import InternalMutationRequest, NormalizedFilter
-from supergraph.service.internal_api import InternalRouter
-from supergraph.service import monolith_backend
-from supergraph.viewsets.base import (
+from wisp.core.query_types import InternalMutationRequest, NormalizedFilter
+from wisp.service.internal_api import InternalRouter
+from wisp.service import monolith_backend
+from wisp.viewsets.base import (
     ModelViewSet,
     apply_declarative_mutation_guard,
     get_viewset_for_entity,
@@ -410,7 +410,7 @@ async def test_monolith_mutate_enforces_the_same_guard(monkeypatch):
     service.db` module object) before delegating to `InternalRouter._handle_*`
     — patch `get_session` on THAT module, not on `monolith_backend` itself,
     or the patch is silently ignored."""
-    import supergraph.service.db as db_module
+    import wisp.service.db as db_module
 
     class MonolithLedgerWidgetViewSet(ModelViewSet):
         model = Widget

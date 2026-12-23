@@ -21,9 +21,9 @@ import pytest
 from sqlalchemy import Boolean, Integer, Numeric, String, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
-from supergraph.messaging.events import EventConfig, publish_model_event_sync
-from supergraph.service import monolith_backend
-from supergraph.service.internal_api import InternalRouter
+from wisp.messaging.events import EventConfig, publish_model_event_sync
+from wisp.service import monolith_backend
+from wisp.service.internal_api import InternalRouter
 
 
 # ───────────────────────── Test schema ─────────────────────────
@@ -164,7 +164,7 @@ def wired_entity_map(monkeypatch, sync_session_factory):
     monkeypatch.setitem(monolith_backend._EVENTS_MAP, "UnitOfMeasureSync", UOM_EVENTS)
     # Plain intentionally gets NO EventConfig — the control group.
 
-    import supergraph.service.db as db_module
+    import wisp.service.db as db_module
     monkeypatch.setattr(db_module, "get_sync_session_factory", lambda: sync_session_factory)
     # monolith_backend imports get_sync_session_factory lazily inside each
     # function body (`from .db import get_sync_session_factory`), so
@@ -173,7 +173,7 @@ def wired_entity_map(monkeypatch, sync_session_factory):
 
 
 def _make_request(entity, operation, data=None, filters=None, response=None):
-    from supergraph.core.query_types import InternalMutationRequest, NormalizedFilter
+    from wisp.core.query_types import InternalMutationRequest, NormalizedFilter
 
     return InternalMutationRequest(
         entity=entity, operation=operation, data=data or {},

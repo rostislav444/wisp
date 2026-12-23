@@ -1,5 +1,7 @@
-// New API — clean JSON approach
+// Wisp primary API — clean JSON approach
 export {
+  configureSupergraph as configureWisp,
+  getSupergraphConfig as getWispConfig,
   configureSupergraph,
   getSupergraphConfig,
   subscribe,

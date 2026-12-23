@@ -27,9 +27,9 @@ from sqlalchemy import Boolean, Integer, Numeric, String
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from supergraph.core.query_types import InternalMutationRequest, NormalizedFilter
-from supergraph.messaging.events import EventConfig
-from supergraph.service.internal_api import InternalRouter
+from wisp.core.query_types import InternalMutationRequest, NormalizedFilter
+from wisp.messaging.events import EventConfig
+from wisp.service.internal_api import InternalRouter
 
 
 # ───────────────────────── Test schema ─────────────────────────
@@ -77,7 +77,7 @@ def recorder(monkeypatch):
         return 1
 
     monkeypatch.setattr(
-        "supergraph.messaging.pubsub.redis_publish", _fake_publish
+        "wisp.messaging.pubsub.redis_publish", _fake_publish
     )
     return calls
 
@@ -275,7 +275,7 @@ async def test_publish_failure_does_not_raise_or_break_mutation(session, monkeyp
     async def _boom(channel, data, redis_url=None):
         raise ConnectionError("redis unreachable")
 
-    monkeypatch.setattr("supergraph.messaging.pubsub.redis_publish", _boom)
+    monkeypatch.setattr("wisp.messaging.pubsub.redis_publish", _boom)
 
     router = InternalRouter(UnitOfMeasure, _get_session_dep, events=UOM_EVENTS, entity_name="UnitOfMeasure")
     req = InternalMutationRequest(

@@ -14,8 +14,8 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 PLAYGROUND_DIR="$PROJECT_ROOT/playground"
-DIST_TARGET="$PROJECT_ROOT/src/supergraph/playground/dist"
-API_BUNDLE_TARGET="$PROJECT_ROOT/src/supergraph/api/playground"
+DIST_TARGET="$PROJECT_ROOT/src/wisp/playground/dist"
+API_BUNDLE_TARGET="$PROJECT_ROOT/src/wisp/api/playground"
 
 echo "=== Building Supergraph Playground ==="
 echo "Project root: $PROJECT_ROOT"

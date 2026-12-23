@@ -39,8 +39,8 @@ import pytest
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from supergraph.viewsets.base import ModelViewSet, is_workflow_update_forbidden
-from supergraph.workflows.base import Workflow
+from wisp.viewsets.base import ModelViewSet, is_workflow_update_forbidden
+from wisp.workflows.base import Workflow
 
 
 class Base(DeclarativeBase):

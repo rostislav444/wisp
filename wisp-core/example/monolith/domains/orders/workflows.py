@@ -6,7 +6,7 @@ import sqlalchemy as sa
 from pydantic import BaseModel, Field
 
 from domains.catalog.models import Product
-from supergraph import Workflow
+from wisp import Workflow
 
 from .models import Order
 

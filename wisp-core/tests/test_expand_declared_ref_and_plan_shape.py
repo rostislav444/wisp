@@ -47,11 +47,11 @@ the suite runs.
 
 from __future__ import annotations
 
-from supergraph.core.fk_resolution import resolve_fk_targets
-from supergraph.core.query_types import InternalQueryResponse, JSONQuery
-from supergraph.core.validator import QueryValidator
-from supergraph.runtime.assembler import ResponseAssembler
-from supergraph.runtime.planner import PlanStep, QueryPlanner
+from wisp.core.fk_resolution import resolve_fk_targets
+from wisp.core.query_types import InternalQueryResponse, JSONQuery
+from wisp.core.validator import QueryValidator
+from wisp.runtime.assembler import ResponseAssembler
+from wisp.runtime.planner import PlanStep, QueryPlanner
 
 
 def _field(type_="int", **kw):

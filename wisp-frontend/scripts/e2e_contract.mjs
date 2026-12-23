@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import {
   ActionValidationError,
-  configureSupergraph,
+  configureWisp,
   fetchEntitySchema,
   fetchWorkflowSchemas,
   mutate,
@@ -33,7 +33,7 @@ async function run() {
   const baseUrl = parseUrlArg()
   let activeHeaders = { 'x-role': 'superadmin' }
 
-  configureSupergraph({
+  configureWisp({
     url: baseUrl,
     getAuthHeaders: () => activeHeaders,
   })

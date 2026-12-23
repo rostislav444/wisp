@@ -7,12 +7,12 @@ from pathlib import Path
 
 import yaml
 
-from supergraph import Base
-from supergraph.cli.config import SupergraphConfig, load_config
-from supergraph.cli.dev import build_dev_command
-from supergraph.cli.main import app as cli_app
-from supergraph.cli.main import create_parser
-from supergraph.service import monolith, monolith_backend
+from wisp import Base
+from wisp.cli.config import SupergraphConfig, load_config
+from wisp.cli.dev import build_dev_command
+from wisp.cli.main import app as cli_app
+from wisp.cli.main import create_parser
+from wisp.service import monolith, monolith_backend
 
 
 def _cleanup_project_state(tmp_path: Path, before_tables: set[str], module_prefixes: tuple[str, ...]) -> None:
@@ -37,7 +37,7 @@ def test_monolith_cli_full_workflow_init_domain_migrate_codegen(tmp_path: Path, 
     try:
         # 1. init defaults to monolith
         assert cli_app(["init", "--name", "brands-shop", "--database-url", db_url]) == 0
-        cfg = load_config(tmp_path / "supergraph.yaml")
+        cfg = load_config(tmp_path / "wisp.yaml")
         assert cfg is not None
         assert cfg.mode == "monolith"
         assert cfg.app == "app:app"
@@ -51,7 +51,7 @@ def test_monolith_cli_full_workflow_init_domain_migrate_codegen(tmp_path: Path, 
         assert (tmp_path / "domains" / "cli_catalog" / "workflows.py").exists()
         assert (tmp_path / "domains" / "cli_catalog" / "router.py").exists()
 
-        cfg = load_config(tmp_path / "supergraph.yaml")
+        cfg = load_config(tmp_path / "wisp.yaml")
         assert cfg is not None and "cli_catalog" in cfg.domains
 
         # Adversarial: invalid domain name and duplicate domain fail cleanly
@@ -65,12 +65,12 @@ def test_monolith_cli_full_workflow_init_domain_migrate_codegen(tmp_path: Path, 
         assert cli_app(["showmigrations"]) == 0
 
         # 4. offline codegen against scaffolded app:app emits wisp-frontend compatible TS
-        ts_out = tmp_path / "frontend" / "generated" / "supergraph.ts"
+        ts_out = tmp_path / "frontend" / "generated" / "wisp.ts"
         assert cli_app(["codegen", "--output", str(ts_out)]) == 0
         ts = ts_out.read_text(encoding="utf-8")
         assert "createTypedHooks" not in ts
-        assert "@supergraph/use-supergraph" in ts
-        assert "@supergraph/use-supergraph/react" in ts
+        assert "@wisp/client" in ts
+        assert "@wisp/client/react" in ts
         assert "export interface CliBrand" in ts
         assert "export interface CliItem" in ts
         assert "export const CliBrandClient =" in ts
@@ -82,7 +82,7 @@ def test_monolith_cli_full_workflow_init_domain_migrate_codegen(tmp_path: Path, 
         ts_client = tmp_path / "frontend" / "generated" / "client_only.ts"
         assert cli_app(["codegen", "--mode", "client", "--output", str(ts_client)]) == 0
         client_src = ts_client.read_text(encoding="utf-8")
-        assert "@supergraph/use-supergraph/react" not in client_src
+        assert "@wisp/client/react" not in client_src
         assert "export const CliBrandClient =" in client_src
     finally:
         _cleanup_project_state(tmp_path, before_tables, ("app", "domains"))
@@ -97,7 +97,7 @@ def test_dev_command_defaults_to_uvicorn_reload_without_docker():
     assert cmd[1:4] == ["-m", "uvicorn", "app:app"]
     assert "--reload" in cmd
     assert "--port" in cmd and "8010" in cmd
-    assert env["SUPERGRAPH_MODE"] == "monolith"
+    assert env["WISP_MODE"] == "monolith"
 
     args_no_reload = parser.parse_args(["dev", "--no-reload", "--port", "9000"])
     cmd2, _ = build_dev_command(args_no_reload, cfg)
@@ -136,5 +136,5 @@ def test_distributed_compatibility_and_legacy_yaml_inference(tmp_path: Path, mon
     assert (tmp_path / "docker-compose.yml").exists()
     # Thin manage.py delegates to supergraph.cli.main instead of 300-line boilerplate
     manage_src = (svc_dir / "manage.py").read_text(encoding="utf-8")
-    assert "supergraph.cli.main" in manage_src
+    assert "wisp.cli.main" in manage_src
     assert len(manage_src.splitlines()) < 25

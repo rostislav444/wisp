@@ -100,7 +100,12 @@ import { subscribe, type SubscriptionHandle } from './useSupergraph'
 // affect the `_url` that subscribe()/useSubscription() (here) read. Callers that
 // use the WS hooks must configure through THIS export so the same instance's
 // `_url` is set — otherwise the socket falls back to the default `/__graph`.
-export { configureSupergraph, getSupergraphConfig } from './useSupergraph'
+export {
+  configureSupergraph as configureWisp,
+  getSupergraphConfig as getWispConfig,
+  configureSupergraph,
+  getSupergraphConfig,
+} from './useSupergraph'
 
 /**
  * Subscribe to a gateway WebSocket entity stream for the lifetime of the

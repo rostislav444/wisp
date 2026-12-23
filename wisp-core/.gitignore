@@ -50,6 +50,7 @@ node_modules/
 playground/node_modules/
 
 # Playground build (bundled in package)
+src/wisp/playground/dist/
 src/supergraph/playground/dist/
 
 # Environment

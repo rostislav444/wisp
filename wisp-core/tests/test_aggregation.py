@@ -23,12 +23,12 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from fastapi import HTTPException
 
-from supergraph.core.query_types import (
+from wisp.core.query_types import (
     AggregateSpec,
     InternalQueryRequest,
     NormalizedFilter,
 )
-from supergraph.service.internal_api import InternalRouter
+from wisp.service.internal_api import InternalRouter
 
 
 # ───────────────────────── Test schema ─────────────────────────
@@ -255,7 +255,7 @@ async def test_row_fetch_path_unchanged(router, session):
 # ───────────────────────── Parser ─────────────────────────
 
 def test_parser_flat_format():
-    from supergraph.core.request_parser import EntityQuery
+    from wisp.core.request_parser import EntityQuery
 
     eq = EntityQuery.from_dict("Order", {
         "filters": {"status__eq": "COMPLETED"},
@@ -267,7 +267,7 @@ def test_parser_flat_format():
 
 
 def test_parser_select_format():
-    from supergraph.core.request_parser import EntityQuery
+    from wisp.core.request_parser import EntityQuery
 
     eq = EntityQuery.from_dict("Order", {
         "filters": {"status__eq": "COMPLETED"},
@@ -284,7 +284,7 @@ def test_parser_select_format():
 # ~63 live call sites. `EntityQuery.from_dict` now accepts both, `order` wins.
 
 def test_parser_flat_format_ordering_alias_equivalent_to_order():
-    from supergraph.core.request_parser import EntityQuery
+    from wisp.core.request_parser import EntityQuery
 
     eq_ordering = EntityQuery.from_dict("Order", {
         "filters": {"status__eq": "COMPLETED"},
@@ -299,7 +299,7 @@ def test_parser_flat_format_ordering_alias_equivalent_to_order():
 
 
 def test_parser_flat_format_order_wins_over_ordering_when_both_present():
-    from supergraph.core.request_parser import EntityQuery
+    from wisp.core.request_parser import EntityQuery
 
     eq = EntityQuery.from_dict("Order", {
         "filters": {"status__eq": "COMPLETED"},
@@ -310,7 +310,7 @@ def test_parser_flat_format_order_wins_over_ordering_when_both_present():
 
 
 def test_parser_select_format_ordering_alias_equivalent_to_order():
-    from supergraph.core.request_parser import EntityQuery
+    from wisp.core.request_parser import EntityQuery
 
     eq_ordering = EntityQuery.from_dict("Order", {
         "filters": {"status__eq": "COMPLETED"},
@@ -325,7 +325,7 @@ def test_parser_select_format_ordering_alias_equivalent_to_order():
 
 
 def test_parser_select_format_order_wins_over_ordering_when_both_present():
-    from supergraph.core.request_parser import EntityQuery
+    from wisp.core.request_parser import EntityQuery
 
     eq = EntityQuery.from_dict("Order", {
         "filters": {"status__eq": "COMPLETED"},
@@ -339,8 +339,8 @@ def test_monolith_selfcall_ordering_alias_equivalent_to_order(monkeypatch):
     (`_handle_self_query`) parses the raw gateway request dict directly —
     it bypasses `EntityQuery.from_dict` entirely — so it needs its own
     `order`/`ordering` fallback. See monolith_selfcall.py:128."""
-    from supergraph.service import monolith_backend
-    from supergraph.service.monolith_selfcall import _handle_self_query
+    from wisp.service import monolith_backend
+    from wisp.service.monolith_selfcall import _handle_self_query
 
     captured: list = []
 
@@ -380,8 +380,8 @@ _GRAPH = {
 
 
 def _validate(node: dict):
-    from supergraph.core.validator import QueryValidator
-    from supergraph.core.query_types import JSONQuery
+    from wisp.core.validator import QueryValidator
+    from wisp.core.query_types import JSONQuery
 
     q = JSONQuery(action="query", entity="Order",
                   filters=node.get("filters", {}),

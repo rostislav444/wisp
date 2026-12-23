@@ -28,10 +28,10 @@ import json
 
 import pytest
 
-from supergraph.core.fk_resolution import resolve_fk_targets
-from supergraph.core.hcl import transform_graph_to_new_format
-from supergraph.core.query_types import JSONQuery
-from supergraph.core.validator import QueryValidator
+from wisp.core.fk_resolution import resolve_fk_targets
+from wisp.core.hcl import transform_graph_to_new_format
+from wisp.core.query_types import JSONQuery
+from wisp.core.validator import QueryValidator
 
 
 # ───────────────────────── Fixtures: incident-shaped graph ─────────────────────────
@@ -389,7 +389,7 @@ class TestIntrospectionRecordsTableNotAGuess:
         from sqlalchemy import Column, ForeignKey, Integer
         from sqlalchemy.orm import DeclarativeBase
 
-        from supergraph.viewsets.base import ModelViewSet, introspect_model_fields
+        from wisp.viewsets.base import ModelViewSet, introspect_model_fields
 
         class _FkResBase(DeclarativeBase):
             pass

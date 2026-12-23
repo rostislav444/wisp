@@ -1,0 +1,12 @@
+version: 1
+project: wisp-monolith-example
+mode: monolith
+app: app:app
+host: 127.0.0.1
+port: 8000
+database_url: sqlite+aiosqlite:///./example_monolith.db
+migrations_dir: migrations
+graph_prefix: ""
+domains:
+  - catalog
+  - orders

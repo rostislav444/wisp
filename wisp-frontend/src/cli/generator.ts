@@ -43,7 +43,7 @@ Examples:
 
   let url: string | undefined
   let output = './src/generated'
-  let filename = 'supergraph.ts'
+  let filename = 'wisp.ts'
 
   for (let i = 1; i < args.length; i++) {
     if (args[i] === '--url' && args[i + 1]) {

@@ -10,11 +10,11 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-import supergraph
-from supergraph import create_supergraph_app, mount_playground
-from supergraph.api.iam import db as iam_db
-from supergraph.api.router import get_principal
-from supergraph.playground import get_playground_html, is_bundled, resolve_dist_path
+import wisp
+from wisp import create_supergraph_app, mount_playground
+from wisp.api.iam import db as iam_db
+from wisp.api.router import get_principal
+from wisp.playground import get_playground_html, is_bundled, resolve_dist_path
 
 
 SAMPLE_GRAPH = {
@@ -69,7 +69,16 @@ def test_pyproject_core_deps_extras_and_version_sync():
     data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
     project = data["project"]
 
-    assert supergraph.__version__ == project["version"]
+    assert project["name"] == "wisp"
+    assert wisp.__version__ == project["version"]
+
+    # Backwards-compat alias `supergraph` forwards to exact same `wisp` singletons
+    import supergraph
+    from supergraph.api.router import get_principal as legacy_get_principal
+
+    assert supergraph.Base is wisp.Base
+    assert supergraph.create_monolith_app is wisp.create_monolith_app
+    assert legacy_get_principal is get_principal
 
     core_deps = " ".join(project["dependencies"]).lower()
     for pkg in ("fastapi", "httpx", "pydantic", "sqlalchemy", "alembic", "uvicorn"):
@@ -107,7 +116,7 @@ def test_create_supergraph_app_is_idempotent_no_duplicate_routes():
 
 
 def test_playground_fallback_when_dist_missing(monkeypatch):
-    monkeypatch.delenv("SUPERGRAPH_PLAYGROUND_DIST", raising=False)
+    monkeypatch.delenv("WISP_PLAYGROUND_DIST", raising=False)
     resolved = resolve_dist_path()
     assert (resolved / "index.html").exists()
     assert is_bundled() is True

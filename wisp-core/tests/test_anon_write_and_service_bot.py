@@ -18,14 +18,14 @@ from dataclasses import dataclass, field
 
 import pytest
 
-from supergraph.iam.service import (
+from wisp.iam.service import (
     IAMService,
     _SERVICE_BOT_SCOPE,
     configure_service_bot_scope,
     evaluate_mutation_shield,
     evaluate_workflow_shield,
 )
-from supergraph.runtime.context import Principal
+from wisp.runtime.context import Principal
 
 GRAPH = {
     "entities": {
@@ -93,7 +93,7 @@ def _env(monkeypatch):
 
 # ───────────────────────── анонім: режими ─────────────────────────
 def test_default_mode_is_log_and_allows(caplog):
-    with caplog.at_level(logging.WARNING, logger="supergraph.iam.service"):
+    with caplog.at_level(logging.WARNING, logger="wisp.iam.service"):
         d = svc.check_mutation_access(
             _anon(), FakeMutation("create", "ResidentRequest", {"subject": "x"}), GRAPH)
     assert d.allow
@@ -103,7 +103,7 @@ def test_default_mode_is_log_and_allows(caplog):
 
 def test_allow_mode_is_silent(monkeypatch, caplog):
     monkeypatch.setenv("RBAC_ANON_WRITE", "allow")
-    with caplog.at_level(logging.WARNING, logger="supergraph.iam.service"):
+    with caplog.at_level(logging.WARNING, logger="wisp.iam.service"):
         d = svc.check_mutation_access(
             _anon(), FakeMutation("create", "ResidentRequest", {"subject": "x"}), GRAPH)
     assert d.allow
@@ -138,7 +138,7 @@ def test_anonymous_workflows_logged_not_denied(monkeypatch, caplog):
     monkeypatch.setenv("RBAC_ANON_WRITE", "deny")
     assert evaluate_workflow_shield(_anon(), "applications", "request.create_external", GRAPH).allow
     monkeypatch.setenv("RBAC_ANON_WRITE", "log")
-    with caplog.at_level(logging.WARNING, logger="supergraph.iam.service"):
+    with caplog.at_level(logging.WARNING, logger="wisp.iam.service"):
         evaluate_workflow_shield(_anon(), "applications", "request.create_external", GRAPH)
     assert [r for r in caplog.records
             if "[RBAC-anon-write] workflow applications.request.create_external" in r.getMessage()]
@@ -196,14 +196,14 @@ def test_scope_is_data_covering_measured_bot_calls():
 
 # ───────────────────────── відмова доходить до відповіді ─────────────────────────
 def _authorize(principal, mutation):
-    from supergraph.api.router import _authorize_mutation
+    from wisp.api.router import _authorize_mutation
     return asyncio.new_event_loop().run_until_complete(
         _authorize_mutation(mutation, GRAPH, principal))
 
 
 def test_router_raises_ukrainian_refusal_for_anon_deny(monkeypatch):
     monkeypatch.setenv("RBAC_ANON_WRITE", "deny")
-    from supergraph.api.router import IAMError
+    from wisp.api.router import IAMError
     with pytest.raises(IAMError) as ei:
         _authorize(_anon(), FakeMutation("create", "ResidentRequest", {"subject": "x"}))
     assert "без входу" in str(ei.value)
@@ -211,7 +211,7 @@ def test_router_raises_ukrainian_refusal_for_anon_deny(monkeypatch):
 
 
 def test_router_raises_ukrainian_refusal_for_bot_out_of_scope():
-    from supergraph.api.router import IAMError
+    from wisp.api.router import IAMError
     with pytest.raises(IAMError) as ei:
         _authorize(_bot(), FakeMutation("create", "Invoice", {"company_id": "3"}))
     assert "ботів" in str(ei.value)

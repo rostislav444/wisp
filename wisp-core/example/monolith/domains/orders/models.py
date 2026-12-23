@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlalchemy as sa
 
-from supergraph import Base
+from wisp import Base
 
 
 class Order(Base):
